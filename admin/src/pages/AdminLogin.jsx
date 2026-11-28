@@ -4,7 +4,7 @@ import Logo from '../components/Logo';
 import Field from '../components/Field';
 import PasswordInput from '../components/PasswordInput';
 import { useApp } from '../context/AppContext';
-import { ADMIN_ACCOUNT } from '../data/seed';
+// import { ADMIN_ACCOUNT } from '../data/seed';
 import { validateLogin } from '../utils/validators';
 
 const SITE_URL = import.meta.env.VITE_SITE_URL || 'http://localhost:5173';
@@ -48,10 +48,10 @@ export default function AdminLogin() {
           <PasswordInput autoComplete="current-password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />
         </Field>
         <button className="btn btn-primary btn-block btn-lg" disabled={busy}>{busy ? <><span className="spinner spinner-sm" />Signing in...</> : 'Sign in'}</button>
-        <div className="demo-box" style={{ marginTop: 0 }}>
+        {/* <div className="demo-box" style={{ marginTop: 0 }}>
           Demo admin: <strong>{ADMIN_ACCOUNT.email}</strong> / <strong>{ADMIN_ACCOUNT.password}</strong>{' '}
           <button type="button" onClick={() => setForm({ email: ADMIN_ACCOUNT.email, password: ADMIN_ACCOUNT.password })}>Fill in</button>
-        </div>
+        </div> */}
         <p className="auth-foot" style={{ marginTop: 0 }}><a href={SITE_URL}>Back to website</a></p>
       </form>
     </div>

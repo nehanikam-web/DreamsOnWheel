@@ -61,7 +61,7 @@ Logins created by the seed script:
 | Role     | Email                     | Password   | Where              |
 |----------|---------------------------|------------|--------------------|
 | Customer | demo@dreamsonwheel.com    | Demo@123   | http://localhost:5173/login |
-| Admin    | admin@dreamsonwheel.com   | Admin@123  | http://localhost:5174/login |
+ 
 
 Change the admin password in `backend/.env` (`ADMIN_PASSWORD`) before seeding anything you expose publicly.
 
