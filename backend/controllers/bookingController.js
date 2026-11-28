@@ -8,12 +8,21 @@ const Settings = require('../models/Settings');
 const ApiError = require('../utils/ApiError');
 const asyncHandler = require('../utils/asyncHandler');
 const { bookingDTO } = require('../utils/serializers');
+const { sendEmail } = require('../utils/email');
+const templates = require('../utils/emailTemplates');
 const { parseDay, todayUTC } = require('../utils/dates');
 const { calcPrice, checkCoupon } = require('../utils/pricing');
 const { BLOCKING_STATUSES, STATUS_FLOW } = require('../config/constants');
 
 const populate = (q) => q.populate('car', 'carNo name brand').populate('driver', 'name phone');
 const notify = (user, text) => Notification.create({ user, text }).catch(() => {});
+
+// Fire-and-forget email to the address used on the booking. sendEmail never throws.
+const carLabel = (b) => (b.car && b.car.name ? `${b.car.brand} ${b.car.name}` : 'your car');
+const emailBooking = (b, build) => {
+  const { subject, html } = build(b, carLabel(b));
+  sendEmail({ to: b.contact?.email, subject, html });
+};
 
 // Inclusive date-range overlap: existing.pickup <= new.return AND existing.return >= new.pickup
 const overlap = (from, to) => ({ pickupDate: { $lte: to }, returnDate: { $gte: from } });
@@ -123,6 +132,7 @@ exports.create = asyncHandler(async (req, res) => {
   await notify(req.user._id, `Booking ${booking.bookingNo} received. We will confirm it shortly.`);
 
   const full = await populate(Booking.findById(booking._id));
+  emailBooking(full, templates.bookingReceived);
   res.status(201).json({ success: true, booking: bookingDTO(full) });
 });
 
@@ -183,6 +193,7 @@ async function applyStatus(booking, next) {
   if (next === 'Cancelled' && booking.paymentStatus === 'Paid') booking.paymentStatus = 'Refunded';
   await booking.save();
   await notify(booking.customer, `Your booking ${booking.bookingNo} is now ${next.toLowerCase()}.`);
+  emailBooking(booking, (b, car) => templates.bookingStatus(b, car, next));
 }
 
 // PATCH /api/bookings/:id/status  (admin) { status }
